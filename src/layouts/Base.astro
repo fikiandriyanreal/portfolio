@@ -1,5 +1,6 @@
 ---
 import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash";
+import StructuredData from "../components/StructuredData.astro";
 import {
 	WidgetArea,
 	EmDashHead,
@@ -117,6 +118,15 @@ const year = new Date().getFullYear();
 		<Font cssVariable="--font-serif" />
 		<title>{fullTitle}</title>
 		<EmDashHead page={pageCtx} />
+		{
+			type === "article" && canonical && (
+				<StructuredData
+					variant="article"
+					canonical={canonical}
+					headline={pageTitle ?? title}
+				/>
+			)
+		}
 		<link
 			rel="alternate"
 			type="application/rss+xml"
@@ -210,7 +220,7 @@ const year = new Date().getFullYear();
 			<div class="pf-wrap">
 				<h2 class="pf-cta-title">
 					<span class="pf-cta-avatar"
-						><img src="/fiki.jpg" alt="" width="959" height="1198" /></span
+						><img src="/fiki.webp" alt="" width="959" height="1198" /></span
 					>Tell me about<br />your project.
 				</h2>
 				<p class="pf-cta-sub">

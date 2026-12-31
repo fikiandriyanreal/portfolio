@@ -1,5 +1,6 @@
 ---
 import { Font } from "astro:assets";
+import StructuredData from "../components/StructuredData.astro";
 
 interface Props {
 	title: string;
@@ -47,6 +48,7 @@ const { title, description } = Astro.props;
 		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 		<link rel="icon" href="/favicon.ico" sizes="any" />
 		<link rel="apple-touch-icon" href="/favicon-180.png" />
+		<StructuredData variant="site" />
 		<Font cssVariable="--font-body" preload />
 		<Font cssVariable="--font-serif" preload />
 		<script is:inline>
