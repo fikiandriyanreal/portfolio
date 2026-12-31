@@ -2,10 +2,12 @@
 /**
  * JSON-LD structured data for the portfolio.
  *
- * `variant="site"` renders the Person and WebSite entities used by the home
- * page. `variant="article"` adds the article-specific parts: the author and
- * breadcrumb links that attach to the BlogPosting EmDash already emits (same
- * `@id`, so the two blocks merge into one entity), plus the BreadcrumbList.
+ * `variant="site"` renders the Person, ProfessionalService and WebSite
+ * entities used by the home page. `variant="article"` adds the article parts:
+ * the author link that attaches to the BlogPosting EmDash already emits (same
+ * `@id`, so the two blocks merge into one entity) and a BreadcrumbList, hung
+ * off the page's WebPage node because `breadcrumb` belongs to WebPage, not
+ * BlogPosting.
  *
  * Only facts the site itself states are included. No sameAs profile URLs are
  * emitted because the site does not link any.
@@ -20,6 +22,7 @@ const { variant, canonical, headline } = Astro.props;
 
 const SITE_URL = "https://fikiandriyan.com";
 const PERSON_ID = `${SITE_URL}/#person`;
+const BUSINESS_ID = `${SITE_URL}/#business`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
 
 const person = {
@@ -31,10 +34,7 @@ const person = {
 	image: `${SITE_URL}/fiki.webp`,
 	description:
 		"Web designer and developer based in Bali, Indonesia, specializing in technical SEO and website optimization.",
-	areaServed: [
-		{ "@type": "Place", name: "Bali" },
-		{ "@type": "Place", name: "Denpasar" },
-	],
+	workLocation: { "@type": "Place", name: "Bali, Indonesia" },
 };
 
 const website = {
@@ -48,7 +48,28 @@ const website = {
 	publisher: { "@id": PERSON_ID },
 };
 
-const graph: Record<string, unknown>[] = [person, website];
+const graph: Record<string, unknown>[] = [person];
+
+if (variant === "site") {
+	// areaServed is not a Person property in schema.org, so the places Fiki
+	// works for live on the practice itself.
+	graph.push({
+		"@type": "ProfessionalService",
+		"@id": BUSINESS_ID,
+		name: "Fiki Andriyan",
+		url: `${SITE_URL}/`,
+		image: `${SITE_URL}/fiki.webp`,
+		description:
+			"Web design, development and technical SEO for businesses in Bali and Denpasar.",
+		founder: { "@id": PERSON_ID },
+		areaServed: [
+			{ "@type": "Place", name: "Bali" },
+			{ "@type": "Place", name: "Denpasar" },
+		],
+	});
+}
+
+graph.push(website);
 
 if (variant === "article" && canonical) {
 	graph.push(
@@ -56,6 +77,10 @@ if (variant === "article" && canonical) {
 			"@id": `${canonical}#article`,
 			author: { "@id": PERSON_ID },
 			isPartOf: { "@id": WEBSITE_ID },
+		},
+		{
+			"@type": "WebPage",
+			"@id": canonical,
 			breadcrumb: { "@id": `${canonical}#breadcrumb` },
 		},
 		{
