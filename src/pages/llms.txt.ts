@@ -84,10 +84,14 @@ function text(value: unknown): string {
 	return typeof value === "string" ? value : "";
 }
 
-/** Collapse whitespace so every entry stays on one line. */
+/** Collapse whitespace so every entry stays on one line, then trim on a word boundary. */
 function oneLine(value: string): string {
 	const flat = value.replace(/\s+/g, " ").trim();
-	return flat.length > MAX_DESCRIPTION ? `${flat.slice(0, MAX_DESCRIPTION - 1).trimEnd()}…` : flat;
+	if (flat.length <= MAX_DESCRIPTION) return flat;
+	const clipped = flat.slice(0, MAX_DESCRIPTION - 1);
+	const lastSpace = clipped.lastIndexOf(" ");
+	const cut = lastSpace > MAX_DESCRIPTION * 0.6 ? clipped.slice(0, lastSpace) : clipped;
+	return `${cut.trimEnd()}…`;
 }
 
 /** Fallback description: the first text block of the portable-text body. */
